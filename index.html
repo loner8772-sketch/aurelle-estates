@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURELLE ESTATES — Architectural & Luxury Real Estate Advisory (Portfolio Demo)</title>
+  <meta name="description" content="Fictional portfolio demonstration of AURELLE ESTATES, an architectural and luxury real estate advisory." />
+
+  <!-- Editorial Typography: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: '#141413',
+            obsidian: '#1C1B19',
+            ivory: '#F7F5F0',
+            alabaster: '#EFECE6',
+            champagne: '#B69766',
+            'champagne-dark': '#997C4E',
+            taupe: '#6E6B64',
+            hairline: '#DDD8CE',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18 & Babel Standalone -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      background-color: #F7F5F0;
+      color: #141413;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // --- Minimal Architectural Icon Set ---
+    const Icon = ({ name, className = "w-4 h-4", strokeWidth = 1.5 }) => {
+      const icons = {
+        arrowRight: <path d="M5 12h14M13 5l7 7-7 7" />,
+        arrowUpRight: <path d="M7 17L17 7M7 7h10v10" />,
+        search: <><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></>,
+        mapPin: <><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></>,
+        bed: <><path d="M2 4v16" /><path d="M2 8h18a2 2 0 0 1 2 2v10" /><path d="M2 17h20" /><path d="M6 8v9" /></>,
+        bath: <><path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-.5C4.683 3 4 3.683 4 4.5V17a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5" /><line x1="10" x2="8" y1="5" y2="7" /><line x1="2" x2="22" y1="12" y2="12" /></>,
+        maximize: <><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></>,
+        menu: <><line x1="4" x2="20" y1="8" y2="8" /><line x1="4" x2="20" y1="16" y2="16" /></>,
+        x: <><path d="M18 6 6 18" /><path d="m6 6 12 12" /></>,
+        check: <polyline points="20 6 9 17 4 12" />,
+        chevronLeft: <polyline points="15 18 9 12 15 6" />,
+        chevronRight: <polyline points="9 18 15 12 9 6" />,
+        sliders: <><line x1="4" x2="20" y1="21" y2="21" /><line x1="4" x2="20" y1="12" y2="12" /><line x1="4" x2="20" y1="3" y2="3" /><circle cx="14" cy="21" r="2" /><circle cx="8" cy="12" r="2" /><circle cx="16" cy="3" r="2" /></>,
+        shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
+        compass: <><circle cx="12" cy="12" r="10" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" /></>,
+        globe: <><circle cx="12" cy="12" r="10" /><line x1="2" x2="22" y1="12" y2="12" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></>,
+        award: <><circle cx="12" cy="8" r="6" /><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" /></>,
+        phone: <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />,
+        mail: <><rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></>,
+        sparkles: <><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" /></>
+      };
+
+      return (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={strokeWidth}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className={className}
+          aria-hidden="true"
+        >
+          {icons[name]}
+        </svg>
+      );
+    };
+
+    // --- Fictional Portfolio Dataset ---
+    const PROPERTIES = [
+      {
+        id: 'villa-solstice',
+        title: 'Villa Solstice',
+        subtitle: 'Cantilevered Limestone & Glass Pavilion',
+        location: 'Cap d’Antibes Ridge, Côte d’Azur (Fictional Demo)',
+        region: 'Europe',
+        price: 18500000,
+        type: 'Architectural Villa',
+        bedrooms: 6,
+        bathrooms: 8,
+        sqft: 8950,
+        lotSize: '1.4 Acres',
+        yearBuilt: 2024,
+        featured: true,
+        architect: 'Atelier Vauquelin (Fictional)',
+        images: [
+          'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=85'
+        ],
+        description:
+          'Anchored into a coastal limestone promontory overlooking the Mediterranean horizon, Villa Solstice balances monolithic travertine planes with triple-glazed floor-to-ceiling apertures. Designed for effortless indoor-outdoor living, the residence centers around a 28-meter zero-edge saltwater lap pool and sunken olive courtyard.',
+        features: [
+          '28m heated zero-edge saltwater pool',
+          'Subterranean 6-car gallery & turntable',
+          'Temperature-controlled 1,400-bottle wine vault',
+          'Private coastal footpath & cedar wellness pavilion',
+          'Automated Lutron architectural lighting & geothermal climate',
+          'Separate staff apartment with private garden entrance'
+        ]
+      },
+      {
+        id: 'the-mercer-penthouse',
+        title: 'The Mercer Triplex Penthouse',
+        subtitle: 'Full-Floor Sky Residence with Private Wrap-Around Terraces',
+        location: 'Tribeca Historic District, New York (Fictional Demo)',
+        region: 'North America',
+        price: 24900000,
+        type: 'Penthouse',
+        bedrooms: 5,
+        bathrooms: 6,
+        sqft: 7420,
+        lotSize: '3,100 sq ft Terrace',
+        yearBuilt: 2023,
+        featured: true,
+        architect: 'Studio Kestrel NY (Fictional)',
+        images: [
+          'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1600&q=85'
+        ],
+        description:
+          'Crowning a restored 19th-century cast-iron landmark, this triplex sky residence spans three luminous levels connected by a sculptural blackened-bronze and white-oak staircase. Wide-plank Danish Douglas fir floors, Venetian plaster walls, and 14-foot ceilings frame panoramic Hudson River sunsets.',
+        features: [
+          'Keyed private elevator landing on all three levels',
+          '3,100 sq ft landscaped south-west wrap-around terrace',
+          'Bespoke Boffi chef’s kitchen with honed Calacatta Viola marble',
+          'Primary wing with dual dressing rooms & limestone hammam',
+          'Acoustic-isolated screening room & private library',
+          '24-hour white-glove concierge & private subterranean storage'
+        ]
+      },
+      {
+        id: 'casa-serena-oaxaca',
+        title: 'Casa Piedra del Mar',
+        subtitle: 'Monolithic Board-Formed Concrete Coastal Sanctuary',
+        location: 'Punta Cometa Bluff, Oaxaca Coast (Fictional Demo)',
+        region: 'Latin America',
+        price: 9450000,
+        type: 'Coastal Estate',
+        bedrooms: 5,
+        bathrooms: 6,
+        sqft: 6800,
+        lotSize: '2.8 Acres',
+        yearBuilt: 2025,
+        featured: true,
+        architect: 'Taller Bruma (Fictional)',
+        images: [
+          'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1600&q=85'
+        ],
+        description:
+          'Sculpted from earth-toned board-formed concrete and sustainably harvested parota timber, Casa Piedra del Mar dissolves the boundary between tropical dry forest and Pacific surf. Open-air breezeways capture ocean trade winds while reflecting pools mirror the shifting coastal light.',
+        features: [
+          'Uninterrupted 240-degree Pacific Ocean cliffside frontage',
+          'Cantilevered infinity mirror pool & sunken fire lounge',
+          'Solar microgrid with integrated battery autonomy',
+          'Open-air dining palapa with wood-fired culinary hearth',
+          'Detached two-bedroom oceanfront guest casita',
+          'Native botanical gardens with automated rainwater harvesting'
+        ]
+      },
+      {
+        id: 'chalet-aurelia-zermatt',
+        title: 'Chalet Valaisan Noir',
+        subtitle: 'Charred Larch & Alpine Quartzite Ski-In Sanctuary',
+        location: 'Winkelmatten Plateau, Zermatt (Fictional Demo)',
+        region: 'Europe',
+        price: 16200000,
+        type: 'Alpine Retreat',
+        bedrooms: 6,
+        bathrooms: 7,
+        sqft: 7900,
+        lotSize: '0.65 Acres',
+        yearBuilt: 2024,
+        featured: false,
+        architect: 'Büro Hochalp (Fictional)',
+        images: [
+          'https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600566752355-35792bedcfea?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=1600&q=85'
+        ],
+        description:
+          'Reinterpreting traditional Valais alpine vernacular through a restrained modernist lens, Chalet Valaisan Noir pairs Shou Sugi Ban charred larch cladding with locally quarried Vals quartzite. Double-height timber trusses frame direct, unobstructed views of the Matterhorn.',
+        features: [
+          'Direct private ski-in/ski-out access & heated boot atelier',
+          'Indoor-outdoor heated basalt vitality pool',
+          'Finnish cedar sauna, cold plunge & massage suite',
+          'Double-height great room with suspended bronze hearth',
+          'Private funicular link to village center',
+          'Triple-pane Swiss Minergie-P passive energy certification'
+        ]
+      },
+      {
+        id: 'palazzo-bellini-como',
+        title: 'Villa Riva Sereno',
+        subtitle: 'Restored Rationalist Waterfront Villa with Private Boathouse',
+        location: 'Laglio Shoreline, Lake Como (Fictional Demo)',
+        region: 'Europe',
+        price: 21500000,
+        type: 'Coastal Estate',
+        bedrooms: 7,
+        bathrooms: 8,
+        sqft: 9600,
+        lotSize: '1.9 Acres',
+        yearBuilt: 2022,
+        featured: false,
+        architect: 'Studio Lario Architettura (Fictional)',
+        images: [
+          'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=85'
+        ],
+        description:
+          'Originally conceived in 1938 and meticulously restored over three years, Villa Riva Sereno exemplifies Italian Rationalist elegance on the western shore of Lake Como. Terraced cypress gardens descend to 110 meters of private shoreline and a covered mahogany Riva boathouse.',
+        features: [
+          '110m private Lake Como frontage & covered mahogany boathouse',
+          'Original Ceppo di Gré stone colonnades & terrazzo floors',
+          'Lakeside heated infinity lap pool & limestone sun loggia',
+          'Independent 2-bedroom gatehouse for guests or security',
+          'Restored 19th-century vaulted stone wine cantina',
+          'Private lakeside funicular connecting all garden terraces'
+        ]
+      },
+      {
+        id: 'kyoto-higashiyama-house',
+        title: 'Kaze-no-Niwa Residence',
+        subtitle: 'Contemporary Cedar & Basalt Courtyard Sanctuary',
+        location: 'Nanzenji Enclave, Kyoto (Fictional Demo)',
+        region: 'Asia-Pacific',
+        price: 12800000,
+        type: 'Architectural Villa',
+        bedrooms: 4,
+        bathrooms: 5,
+        sqft: 5400,
+        lotSize: '0.52 Acres',
+        yearBuilt: 2024,
+        featured: false,
+        architect: 'Kengo & Associates Kyoto (Fictional)',
+        images: [
+          'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=1600&q=85'
+        ],
+        description:
+          'Set quietly along a temple-lined lane in Higashiyama, Kaze-no-Niwa weaves Hinoki cypress joinery, hand-troweled charcoal plaster, and borrowed-scenery maple gardens into a serene contemporary residence. Sliding shoji screens and deep eaves modulate seasonal light throughout the year.',
+        features: [
+          'Private moss & raked-gravel contemplative courtyard garden',
+          'Authentic Hinoki cypress onsen soaking bath overlooking bamboo',
+          'Dedicated tea ceremony pavilion (Chashitsu) with mizuya',
+          'Seismic base-isolation engineering & radiant hydronic floors',
+          'Custom Gaggenau & brushed stainless culinary atelier',
+          'Discreet walled courtyard parking for three vehicles'
+        ]
+      },
+      {
+        id: 'belgravia-garden-townhouse',
+        title: 'No. 14 Eaton Mews Residence',
+        subtitle: 'Grade-II Inspired Lateral Townhouse with Subterranean Spa',
+        location: 'Belgravia, London (Fictional Demo)',
+        region: 'Europe',
+        price: 19750000,
+        type: 'Townhouse',
+        bedrooms: 5,
+        bathrooms: 6,
+        sqft: 6950,
+        lotSize: 'Private Walled Garden',
+        yearBuilt: 2023,
+        featured: false,
+        architect: 'Ashford & Vale London (Fictional)',
+        images: [
+          'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1600&q=85'
+        ],
+        description:
+          'Behind a classical stucco façade in prime Belgravia lies an extraordinary contemporary rebuild uniting two lateral residences. Featuring a 12-meter double-height atrium, bespoke bronze-framed wintergarden, and an excavated wellness floor bathed in natural skylight.',
+        features: [
+          '15m subterranean ozone-treated lap pool & steam room',
+          'Passenger lift serving all five residential levels',
+          'South-facing landscaped courtyard garden & dining loggia',
+          'First-floor formal drawing room with 4.2m ceiling height',
+          'Integrated museum-grade climate & humidity control',
+          'Self-contained lower-ground staff studio'
+        ]
+      },
+      {
+        id: 'aspen-red-mountain-estate',
+        title: 'Ridgeview Glass & Timber Estate',
+        subtitle: 'Architectural Mountain Compound Facing Aspen Highlands',
+        location: 'Red Mountain, Aspen (Fictional Demo)',
+        region: 'North America',
+        price: 27500000,
+        type: 'Alpine Retreat',
+        bedrooms: 6,
+        bathrooms: 8,
+        sqft: 9800,
+        lotSize: '3.2 Acres',
+        yearBuilt: 2025,
+        featured: false,
+        architect: 'Alder & Stone Architects (Fictional)',
+        images: [
+          'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?auto=format&fit=crop&w=1600&q=85',
+          'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1600&q=85'
+        ],
+        description:
+          'Positioned along an elevated aspen-lined ridge with dramatic sightlines across the Elk Mountain range, this steel, Montana moss-rock, and reclaimed hemlock residence pairs monumental scale with intimate tactile warmth.',
+        features: [
+          'Unobstructed panoramic views from Independence Pass to Sopris',
+          'Cantilevered year-round heated glass-edge lap pool',
+          'Heated snow-melt motor court & 4-car collector garage',
+          'Private wellness wing with cedar sauna & oxygen-enriched suite',
+          '1,800-bottle glass-enclosed wine gallery & tasting room',
+          'Direct access to private backcountry Nordic trails'
+        ]
+      }
+    ];
+
+    const DEMO_TESTIMONIALS = [
+      {
+        quote:
+          'Aurelle Estates handled the discreet off-market acquisition of our coastal villa with extraordinary architectural literacy and calm precision. Every technical detail was vetted long before our first private viewing.',
+        author: 'Henrik & Clara Lindqvist (Fictional Demo Client)',
+        role: 'Private Art Collectors — Zurich & Cap d’Antibes'
+      },
+      {
+        quote:
+          'Unlike conventional brokerages focused on volume, Aurelle positioned our residence like a monograph. Within three weeks, they introduced two qualified international buyers who genuinely understood the architecture.',
+        author: 'Julian Vance-Sterling (Fictional Demo Client)',
+        role: 'Principal Architect — London'
+      },
+      {
+        quote:
+          'From cross-border legal coordination to architectural due diligence, their advisory team operated more like a multi-family office than a real estate agency.',
+        author: 'Elena Rostova (Fictional Demo Client)',
+        role: 'Managing Partner, Family Office — Geneva'
+      }
+    ];
+
+    const TEAM_MEMBERS = [
+      {
+        name: 'Margaux Delacroix (Fictional)',
+        role: 'Founding Managing Partner',
+        bio: 'Former architectural historian and cross-border real estate advisor with 18 years advising private collectors across Paris, Geneva, and New York.',
+        image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=85'
+      },
+      {
+        name: 'Sebastian Lindholm (Fictional)',
+        role: 'Head of Architectural Curation',
+        bio: 'Trained as a structural architect in Zurich, Sebastian leads property vetting, provenance documentation, and bespoke spatial advisory.',
+        image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=85'
+      },
+      {
+        name: 'Camille Takahashi (Fictional)',
+        role: 'Director, Private Client Office',
+        bio: 'Specializes in discreet off-market acquisitions and international family office mandates across Europe, North America, and Japan.',
+        image: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=900&q=85'
+      }
+    ];
+
+    const formatUSD = (price) =>
+      new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0
+      }).format(price);
+
+    function App() {
+      const [currentPage, setCurrentPage] = useState('home');
+      const [selectedPropertyId, setSelectedPropertyId] = useState(PROPERTIES[0].id);
+      const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+      const [scrolled, setScrolled] = useState(false);
+
+      // Search & Filter State
+      const [searchQuery, setSearchQuery] = useState('');
+      const [selectedType, setSelectedType] = useState('All');
+      const [priceRange, setPriceRange] = useState('all');
+      const [minBeds, setMinBeds] = useState(0);
+      const [sortBy, setSortBy] = useState('featured');
+
+      // Hero Quick Search State
+      const [heroLocation, setHeroLocation] = useState('');
+      const [heroType, setHeroType] = useState('All');
+      const [heroBudget, setHeroBudget] = useState('all');
+
+      // Testimonial Carousel State
+      const [activeTestimonial, setActiveTestimonial] = useState(0);
+
+      // Property Gallery & Lightbox State
+      const [activeImageIdx, setActiveImageIdx] = useState(0);
+      const [lightboxOpen, setLightboxOpen] = useState(false);
+
+      // Property Enquiry Form State
+      const [enquiryData, setEnquiryData] = useState({ name: '', email: '', phone: '', message: '' });
+      const [enquiryErrors, setEnquiryErrors] = useState({});
+      const [enquirySubmitted, setEnquirySubmitted] = useState(false);
+
+      // Contact Page Form State
+      const [contactData, setContactData] = useState({
+        name: '',
+        email: '',
+        phone: '',
+        interest: 'Acquisition Advisory',
+        message: ''
+      });
+      const [contactErrors, setContactErrors] = useState({});
+      const [contactSubmitted, setContactSubmitted] = useState(false);
+
+      useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 36);
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+      }, []);
+
+      const navigateTo = (page, propertyId) => {
+        if (propertyId) {
+          setSelectedPropertyId(propertyId);
+          setActiveImageIdx(0);
+          setEnquirySubmitted(false);
+          setEnquiryErrors({});
+        }
+        setCurrentPage(page);
+        setMobileMenuOpen(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const handleHeroSearch = (e) => {
+        e.preventDefault();
+        setSearchQuery(heroLocation);
+        setSelectedType(heroType);
+        setPriceRange(heroBudget);
+        navigateTo('properties');
+      };
+
+      const handleCategoryJump = (categoryType) => {
+        setSearchQuery('');
+        setSelectedType(categoryType);
+        setPriceRange('all');
+        setMinBeds(0);
+        navigateTo('properties');
+      };
+
+      const resetFilters = () => {
+        setSearchQuery('');
+        setSelectedType('All');
+        setPriceRange('all');
+        setMinBeds(0);
+        setSortBy('featured');
+      };
+
+      const filteredProperties = useMemo(() => {
+        return PROPERTIES.filter((prop) => {
+          const q = searchQuery.trim().toLowerCase();
+          const matchesQuery =
+            !q ||
+            prop.title.toLowerCase().includes(q) ||
+            prop.location.toLowerCase().includes(q) ||
+            prop.type.toLowerCase().includes(q) ||
+            prop.region.toLowerCase().includes(q);
+
+          const matchesType = selectedType === 'All' || prop.type === selectedType;
+
+          let matchesPrice = true;
+          if (priceRange === 'under-15m') matchesPrice = prop.price < 15000000;
+          else if (priceRange === '15m-22m') matchesPrice = prop.price >= 15000000 && prop.price <= 22000000;
+          else if (priceRange === 'over-22m') matchesPrice = prop.price > 22000000;
+
+          const matchesBeds = prop.bedrooms >= minBeds;
+
+          return matchesQuery && matchesType && matchesPrice && matchesBeds;
+        }).sort((a, b) => {
+          if (sortBy === 'price-asc') return a.price - b.price;
+          if (sortBy === 'price-desc') return b.price - a.price;
+          if (sortBy === 'sqft-desc') return b.sqft - a.sqft;
+          return Number(b.featured) - Number(a.featured);
+        });
+      }, [searchQuery, selectedType, priceRange, minBeds, sortBy]);
+
+      const selectedProperty = useMemo(
+        () => PROPERTIES.find((p) => p.id === selectedPropertyId) || PROPERTIES[0],
+        [selectedPropertyId]
+      );
+
+      const similarProperties = useMemo(() => {
+        const sameType = PROPERTIES.filter(
+          (p) => p.id !== selectedProperty.id && p.type === selectedProperty.type
+        );
+        const others = PROPERTIES.filter(
+          (p) => p.id !== selectedProperty.id && p.type !== selectedProperty.type
+        );
+        return [...sameType, ...others].slice(0, 3);
+      }, [selectedProperty]);
+
+      const validateFields = (data) => {
+        const errors = {};
+        if (!data.name.trim() || data.name.trim().length < 2) {
+          errors.name = 'Please enter your full name (at least 2 characters).';
+        }
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!data.email.trim() || !emailRegex.test(data.email.trim())) {
+          errors.email = 'Please provide a valid email address.';
+        }
+        const digitsOnly = data.phone.replace(/\D/g, '');
+        if (!data.phone.trim() || digitsOnly.length < 7) {
+          errors.phone = 'Please enter a valid telephone number (at least 7 digits).';
+        }
+        if (!data.message.trim() || data.message.trim().length < 12) {
+          errors.message = 'Please include a brief note (at least 12 characters).';
+        }
+        return errors;
+      };
+
+      const handleEnquirySubmit = (e) => {
+        e.preventDefault();
+        const errors = validateFields(enquiryData);
+        setEnquiryErrors(errors);
+        if (Object.keys(errors).length === 0) {
+          setEnquirySubmitted(true);
+        }
+      };
+
+      const handleContactSubmit = (e) => {
+        e.preventDefault();
+        const errors = validateFields(contactData);
+        setContactErrors(errors);
+        if (Object.keys(errors).length === 0) {
+          setContactSubmitted(true);
+        }
+      };
+
+      const isTransparentHero = currentPage === 'home' && !scrolled && !mobileMenuOpen;
+
+      return (
+        <div className="min-h-screen flex flex-col bg-ivory text-charcoal selection:bg-champagne/30 selection:text-charcoal">
+          {/* Portfolio Demonstration Top Notice */}
+          <div className="bg-charcoal text-ivory/80 text-[11px] tracking-[0.18em] uppercase py-2 px-4 text-center border-b border-white/10">
+            Fictional Portfolio Demonstration — Aurelle Estates, Properties, Locations &amp; Testimonials Are Simulated
+          </div>
+
+          {/* Primary Navigation Bar */}
+          <header
+            className={`sticky top-0 z-40 transition-all duration-300 ${
+              isTransparentHero
+                ? 'bg-charcoal/90 backdrop-blur-md text-ivory border-b border-white/10'
+                : 'bg-ivory/95 backdrop-blur-md text-charcoal border-b border-hairline'
+            }`}
+          >
+            <div className="max-w-7xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
+              {/* Brand Wordmark */}
+              <button
+                onClick={() => navigateTo('home')}
+                className="text-left group focus:outline-none"
+                aria-label="Aurelle Estates Home"
+              >
+                <span className="font-editorial text-2xl sm:text-[26px] tracking-[0.22em] font-medium block leading-none">
+                  AURELLE
+                </span>
+                <span
+                  className={`text-[9px] tracking-[0.38em] uppercase block mt-1 transition-colors ${
+                    isTransparentHero ? 'text-champagne' : 'text-taupe'
+                  }`}
+                >
+                  Estates &amp; Advisory
+                </span>
+              </button>
+
+              {/* Desktop Navigation Links */}
+              <nav className="hidden md:flex items-center space-x-10" aria-label="Primary Navigation">
+                {[
+                  { id: 'home', label: 'Home' },
+                  { id: 'properties', label: 'Properties' },
+                  { id: 'property-details', label: 'Featured Residence' },
+                  { id: 'about', label: 'About' },
+                  { id: 'contact', label: 'Contact' }
+                ].map((item) => {
+                  const active = currentPage === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => navigateTo(item.id)}
+                      className={`text-xs tracking-[0.2em] uppercase py-1 border-b transition-all ${
+                        active
+                          ? 'border-champagne text-champagne font-medium'
+                          : isTransparentHero
+                          ? 'border-transparent text-ivory/85 hover:text-ivory'
+                          : 'border-transparent text-charcoal/80 hover:text-charcoal'
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {/* Desktop CTA & Mobile Menu Toggle */}
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={() => navigateTo('contact')}
+                  className={`hidden sm:inline-flex items-center gap-2 text-xs tracking-[0.18em] uppercase px-5 py-2.5 border transition-all ${
+                    isTransparentHero
+                      ? 'border-champagne/80 text-ivory hover:bg-champagne hover:text-charcoal'
+                      : 'border-charcoal text-charcoal hover:bg-charcoal hover:text-ivory'
+                  }`}
+                >
+                  Private Desk
+                </button>
+
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="md:hidden p-2 -mr-2 focus:outline-none"
+                  aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                  aria-expanded={mobileMenuOpen}
+                >
+                  {mobileMenuOpen ? <Icon name="x" className="w-6 h-6" /> : <Icon name="menu" className="w-6 h-6" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile Navigation Drawer */}
+            {mobileMenuOpen && (
+              <div className="md:hidden bg-ivory text-charcoal border-b border-hairline px-6 py-8 space-y-6 animate-fade-in">
+                <nav className="flex flex-col space-y-4" aria-label="Mobile Navigation">
+                  {[
+                    { id: 'home', label: 'Home' },
+                    { id: 'properties', label: 'Properties Portfolio' },
+                    { id: 'property-details', label: 'Featured Residence' },
+                    { id: 'about', label: 'Our Philosophy & Partners' },
+                    { id: 'contact', label: 'Private Client Contact' }
+                  ].map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => navigateTo(item.id)}
+                      className={`text-left font-editorial text-2xl py-1 border-b border-hairline/60 flex items-center justify-between ${
+                        currentPage === item.id ? 'text-champagne-dark font-medium' : 'text-charcoal'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <Icon name="arrowRight" className="w-4 h-4 opacity-60" />
+                    </button>
+                  ))}
+                </nav>
+                <div className="pt-2">
+                  <button
+                    onClick={() => navigateTo('properties')}
+                    className="w-full py-3.5 bg-charcoal text-ivory text-xs tracking-[0.22em] uppercase"
+                  >
+                    Explore All 8 Residences
+                  </button>
+                </div>
+              </div>
+            )}
+          </header>
+
+          {/* MAIN CONTENT ROUTER */}
+          <main className="flex-grow">
+            {/* ============================================================== */}
+            {/* PAGE 1: HOME                                                   */}
+            {/* ============================================================== */}
+            {currentPage === 'home' && (
+              <div className="animate-fade-in">
+                {/* Full-Screen Architectural Hero Section */}
+                <section className="relative min-h-[88vh] flex items-end bg-charcoal text-ivory overflow-hidden">
+                  <img
+                    src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=2000&q=85"
+                    alt="Cantilevered limestone architectural villa overlooking the sea at twilight"
+                    className="absolute inset-0 w-full h-full object-cover object-center opacity-70 scale-[1.01]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/45 to-charcoal/30" />
+
+                  <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 w-full pt-28 pb-14 lg:pb-20">
+                    <div className="max-w-3xl">
+                      <p className="text-champagne text-xs tracking-[0.28em] uppercase mb-5">
+                        International Architectural Advisory • Demo Showcase
+                      </p>
+                      <h1 className="font-editorial text-4xl sm:text-6xl lg:text-[68px] font-normal leading-[1.06] tracking-tight text-ivory mb-6">
+                        Residences of Quiet Permanence &amp; Architectural Pedigree.
+                      </h1>
+                      <p className="text-ivory/80 text-base sm:text-lg font-light leading-relaxed max-w-xl mb-10">
+                        Aurelle Estates curates singular coastal villas, historic townhouses, and sky penthouses across the world’s most enduring enclaves.
+                      </p>
+                    </div>
+
+                    {/* Interactive Property Search Console */}
+                    <form
+                      onSubmit={handleHeroSearch}
+                      className="bg-ivory text-charcoal p-4 sm:p-5 shadow-2xl border border-hairline grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end"
+                      aria-label="Quick Property Search"
+                    >
+                      <div className="space-y-1.5">
+                        <label htmlFor="hero-location" className="block text-[10px] tracking-[0.2em] uppercase text-taupe">
+                          Destination or Residence
+                        </label>
+                        <div className="relative">
+                          <input
+                            id="hero-location"
+                            type="text"
+                            value={heroLocation}
+                            onChange={(e) => setHeroLocation(e.target.value)}
+                            placeholder="e.g. Côte d’Azur, New York, Kyoto"
+                            className="w-full bg-transparent border-b border-hairline py-2 text-sm focus:outline-none focus:border-charcoal placeholder:text-taupe/60"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label htmlFor="hero-type" className="block text-[10px] tracking-[0.2em] uppercase text-taupe">
+                          Architectural Typology
+                        </label>
+                        <select
+                          id="hero-type"
+                          value={heroType}
+                          onChange={(e) => setHeroType(e.target.value)}
+                          className="w-full bg-transparent border-b border-hairline py-2 text-sm focus:outline-none focus:border-charcoal"
+                        >
+                          <option value="All">All Typologies</option>
+                          <option value="Architectural Villa">Architectural Villa</option>
+                          <option value="Penthouse">Penthouse</option>
+                          <option value="Coastal Estate">Coastal Estate</option>
+                          <option value="Alpine Retreat">Alpine Retreat</option>
+                          <option value="Townhouse">Townhouse</option>
+                        </select>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label htmlFor="hero-budget" className="block text-[10px] tracking-[0.2em] uppercase text-taupe">
+                          Price Guide (USD)
+                        </label>
+                        <select
+                          id="hero-budget"
+                          value={heroBudget}
+                          onChange={(e) => setHeroBudget(e.target.value)}
+                          className="w-full bg-transparent border-b border-hairline py-2 text-sm focus:outline-none focus:border-charcoal"
+                        >
+                          <option value="all">Any Valuation</option>
+                          <option value="under-15m">Up to $15,000,000</option>
+                          <option value="15m-22m">$15,000,000 – $22,000,000</option>
+                          <option value="over-22m">$22,000,000+</option>
+                        </select>
+                      </div>
+
+                      <button
+                        type="submit"
+                        className="w-full bg-charcoal text-ivory hover:bg-obsidian py-3.5 px-6 text-xs tracking-[0.22em] uppercase flex items-center justify-center gap-2 transition-colors"
+                      >
+                        <Icon name="search" className="w-3.5 h-3.5 text-champagne" />
+                        <span>Search Portfolio</span>
+                      </button>
+                    </form>
+                  </div>
+                </section>
+
+                {/* Featured Properties Section */}
+                <section className="max-w-7xl mx-auto px-6 lg:px-10 py-24 lg:py-32">
+                  <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6">
+                    <div>
+                      <p className="text-champagne-dark text-xs tracking-[0.25em] uppercase mb-3">
+                        Curated Selection
+                      </p>
+                      <h2 className="font-editorial text-3xl sm:text-5xl font-normal tracking-tight">
+                        Featured Mandates
+                      </h2>
+                    </div>
+                    <button
+                      onClick={() => navigateTo('properties')}
+                      className="inline-flex items-center gap-2 text-xs tracking-[0.2em] uppercase border-b border-charcoal pb-1.5 hover:text-champagne-dark hover:border-champagne-dark transition-colors self-start md:self-auto"
+                    >
+                      <span>View Complete Portfolio ({PROPERTIES.length})</span>
+                      <Icon name="arrowRight" className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                    {PROPERTIES.filter((p) => p.featured).map((property) => (
+                      <article
+                        key={property.id}
+                        onClick={() => navigateTo('property-details', property.id)}
+                        className="group cursor-pointer flex flex-col border-b border-hairline pb-8"
+                      >
+                        <div className="relative aspect-[4/5] overflow-hidden bg-alabaster mb-6">
+                          <img
+                            src={property.images[0]}
+                            alt={property.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          />
+                          <div className="absolute top-4 left-4 bg-charcoal/85 backdrop-blur-sm text-ivory px-3 py-1 text-[10px] tracking-[0.2em] uppercase">
+                            {property.type}
+                          </div>
+                        </div>
+
+                        <div className="flex items-baseline justify-between gap-4 mb-2">
+                          <h3 className="font-editorial text-2xl sm:text-[28px] font-normal group-hover:text-champagne-dark transition-colors">
+                            {property.title}
+                          </h3>
+                          <span className="text-sm font-medium tracking-wide whitespace-nowrap">
+                            {formatUSD(property.price)}
+                          </span>
+                        </div>
+
+                        <p className="text-xs text-taupe tracking-wide mb-4">{property.location}</p>
+
+                        <div className="mt-auto pt-4 border-t border-hairline/80 flex items-center justify-between text-xs text-charcoal/80">
+                          <span>{property.bedrooms} Bedrooms</span>
+                          <span className="text-hairline">|</span>
+                          <span>{property.bathrooms} Baths</span>
+                          <span className="text-hairline">|</span>
+                          <span>{property.sqft.toLocaleString()} Sq Ft</span>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Company Introduction (Editorial Split) */}
+                <section className="bg-alabaster border-y border-hairline py-24 lg:py-32">
+                  <div className="max-w-7xl mx-auto px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                    <div className="lg:col-span-6">
+                      <div className="aspect-[4/3] overflow-hidden bg-charcoal">
+                        <img
+                          src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85"
+                          alt="Minimalist sunlit architectural interior with limestone walls and bespoke oak joinery"
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="lg:col-span-6 space-y-6">
+                      <p className="text-champagne-dark text-xs tracking-[0.25em] uppercase">
+                        The Aurelle Perspective
+                      </p>
+                      <h2 className="font-editorial text-3xl sm:text-5xl font-normal leading-[1.12]">
+                        We represent architecture as collectible cultural heritage.
+                      </h2>
+                      <p className="text-charcoal/80 leading-relaxed font-light">
+                        Founded on the conviction that extraordinary residences deserve the rigor of an architectural monograph rather than conventional brokerage, Aurelle Estates advises discerning collectors, founders, and family offices across four continents.
+                      </p>
+                      <p className="text-charcoal/80 leading-relaxed font-light">
+                        Every mandate undergoes technical due diligence—evaluating structural provenance, acoustic isolation, daylight orientation, and long-term land scarcity before entering our private ledger.
+                      </p>
+
+                      <div className="grid grid-cols-3 gap-6 pt-6 border-t border-hairline">
+                        <div>
+                          <span className="font-editorial text-3xl sm:text-4xl block text-charcoal">$1.8B+</span>
+                          <span className="text-[11px] tracking-[0.15em] uppercase text-taupe mt-1 block">
+                            Demo Volume
+                          </span>
+                        </div>
+                        <div>
+                          <span className="font-editorial text-3xl sm:text-4xl block text-charcoal">14</span>
+                          <span className="text-[11px] tracking-[0.15em] uppercase text-taupe mt-1 block">
+                            Global Enclaves
+                          </span>
+                        </div>
+                        <div>
+                          <span className="font-editorial text-3xl sm:text-4xl block text-charcoal">62%</span>
+                          <span className="text-[11px] tracking-[0.15em] uppercase text-taupe mt-1 block">
+                            Private Mandates
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="pt-2">
+                        <button
+                          onClick={() => navigateTo('about')}
+                          className="inline-flex items-center gap-2 text-xs tracking-[0.2em] uppercase border border-charcoal px-6 py-3.5 hover:bg-charcoal hover:text-ivory transition-colors"
+                        >
+                          <span>Discover Our Studio</span>
+                          <Icon name="arrowUpRight" className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Property Categories */}
+                <section className="max-w-7xl mx-auto px-6 lg:px-10 py-24 lg:py-32">
+                  <div className="max-w-2xl mb-14">
+                    <p className="text-champagne-dark text-xs tracking-[0.25em] uppercase mb-3">
+                      Architectural Typologies
+                    </p>
+                    <h2 className="font-editorial text-3xl sm:text-5xl font-normal">
+                      Explore by Setting &amp; Form
+                    </h2>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {[
+                      {
+                        type: 'Architectural Villa',
+                        count: '2 Residences',
+                        image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80'
+                      },
+                      {
+                        type: 'Penthouse',
+                        count: '1 Sky Residence',
+                        image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80'
+                      },
+                      {
+                        type: 'Coastal Estate',
+                        count: '2 Waterfronts',
+                        image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80'
+                      },
+                      {
+                        type: 'Alpine Retreat',
+                        count: '2 Mountain Compounds',
+                        image: 'https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=900&q=80'
+                      }
+                    ].map((cat) => (
+                      <button
+                        key={cat.type}
+                        onClick={() => handleCategoryJump(cat.type)}
+                        className="group relative aspect-[3/4] overflow-hidden text-left bg-charcoal focus:outline-none"
+                      >
+                        <img
+                          src={cat.image}
+                          alt={cat.type}
+                          loading="lazy"
+                          className="w-full h-full object-cover opacity-80 transition-transform duration-700 group-hover:scale-105"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-charcoal/90 via-charcoal/20 to-transparent" />
+                        <div className="absolute bottom-0 inset-x-0 p-6 text-ivory">
+                          <span className="text-[10px] tracking-[0.22em] uppercase text-champagne block mb-1.5">
+                            {cat.count}
+                          </span>
+                          <div className="flex items-center justify-between">
+                            <span className="font-editorial text-2xl">{cat.type}</span>
+                            <Icon name="arrowUpRight" className="w-4 h-4 text-ivory/70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                          </div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Why Choose Us Section */}
+                <section className="bg-charcoal text-ivory py-24 lg:py-32">
+                  <div className="max-w-7xl mx-auto px-6 lg:px-10">
+                    <div className="max-w-2xl mb-16">
+                      <p className="text-champagne text-xs tracking-[0.25em] uppercase mb-3">
+                        Advisory Pillars
+                      </p>
+                      <h2 className="font-editorial text-3xl sm:text-5xl font-normal">
+                        A calmer, intelligence-led standard of representation.
+                      </h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 border-t border-white/15 pt-12">
+                      {[
+                        {
+                          icon: 'compass',
+                          title: 'Architectural Vetting',
+                          desc: 'In-house structural and material assessments verify build integrity, acoustic performance, and provenance prior to listing.'
+                        },
+                        {
+                          icon: 'shield',
+                          title: 'Discreet Off-Market Access',
+                          desc: 'Over half of our mandates are placed privately through vetted family office and collector relationships without public exposure.'
+                        },
+                        {
+                          icon: 'globe',
+                          title: 'Cross-Border Structuring',
+                          desc: 'Seamless coordination with international tax counsel, escrow specialists, and multi-currency settlement desks.'
+                        },
+                        {
+                          icon: 'award',
+                          title: 'Editorial Presentation',
+                          desc: 'Commissioned architectural photography, bespoke monographs, and targeted placement for every represented home.'
+                        }
+                      ].map((pillar) => (
+                        <div key={pillar.title} className="space-y-4">
+                          <div className="w-10 h-10 border border-champagne/40 flex items-center justify-center text-champagne">
+                            <Icon name={pillar.icon} className="w-4 h-4" />
+                          </div>
+                          <h3 className="font-editorial text-2xl font-normal">{pillar.title}</h3>
+                          <p className="text-sm text-ivory/70 font-light leading-relaxed">{pillar.desc}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Full-Bleed Editorial Image Interlude */}
+                <section className="relative h-[62vh] min-h-[420px] flex items-center justify-center bg-charcoal text-ivory overflow-hidden">
+                  <img
+                    src="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=2000&q=85"
+                    alt="Sunlit stone courtyard and reflecting pool at dusk"
+                    loading="lazy"
+                    className="absolute inset-0 w-full h-full object-cover opacity-55"
+                  />
+                  <div className="relative z-10 max-w-3xl mx-auto px-6 text-center">
+                    <p className="text-champagne text-xs tracking-[0.28em] uppercase mb-4">
+                      Architectural Monograph Series
+                    </p>
+                    <blockquote className="font-editorial italic text-2xl sm:text-4xl lg:text-[42px] leading-snug font-normal">
+                      “True luxury in residential architecture is measured by silence, proportion, and how gracefully a building ages with the landscape.”
+                    </blockquote>
+                  </div>
+                </section>
+
+                {/* Client Testimonial Section (Clearly Labeled Fictional Demo Content) */}
+                <section className="max-w-5xl mx-auto px-6 lg:px-10 py-24 lg:py-32 text-center">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 bg-alabaster border border-hairline text-[10px] tracking-[0.2em] uppercase text-taupe mb-8">
+                    <Icon name="sparkles" className="w-3 h-3 text-champagne-dark" />
+                    <span>Fictional Client Endorsement Demo</span>
+                  </div>
+
+                  <blockquote className="font-editorial text-2xl sm:text-4xl font-normal leading-relaxed text-charcoal mb-8 min-h-[120px] flex items-center justify-center">
+                    “{DEMO_TESTIMONIALS[activeTestimonial].quote}”
+                  </blockquote>
+
+                  <div className="space-y-1 mb-10">
+                    <p className="text-sm font-medium tracking-wide">{DEMO_TESTIMONIALS[activeTestimonial].author}</p>
+                    <p className="text-xs text-taupe">{DEMO_TESTIMONIALS[activeTestimonial].role}</p>
+                  </div>
+
+                  <div className="flex items-center justify-center gap-3">
+                    {DEMO_TESTIMONIALS.map((_, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => setActiveTestimonial(idx)}
+                        aria-label={`View fictional testimonial ${idx + 1}`}
+                        className={`h-1.5 transition-all ${
+                          activeTestimonial === idx ? 'w-10 bg-charcoal' : 'w-4 bg-hairline hover:bg-taupe'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </section>
+
+                {/* Strong Contact CTA */}
+                <section className="bg-alabaster border-t border-hairline py-20 lg:py-28">
+                  <div className="max-w-4xl mx-auto px-6 text-center space-y-6">
+                    <p className="text-champagne-dark text-xs tracking-[0.25em] uppercase">
+                      Private Consultation
+                    </p>
+                    <h2 className="font-editorial text-3xl sm:text-5xl font-normal">
+                      Discuss an acquisition or confidential mandate.
+                    </h2>
+                    <p className="text-charcoal/75 font-light max-w-xl mx-auto leading-relaxed">
+                      Our senior partners welcome private conversations regarding residential acquisitions, architectural appraisals, and off-market representation.
+                    </p>
+                    <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+                      <button
+                        onClick={() => navigateTo('contact')}
+                        className="w-full sm:w-auto px-8 py-4 bg-charcoal text-ivory text-xs tracking-[0.22em] uppercase hover:bg-obsidian transition-colors"
+                      >
+                        Schedule Private Consultation
+                      </button>
+                      <button
+                        onClick={() => navigateTo('properties')}
+                        className="w-full sm:w-auto px-8 py-4 border border-charcoal text-charcoal text-xs tracking-[0.22em] uppercase hover:bg-charcoal hover:text-ivory transition-colors"
+                      >
+                        Browse Portfolio
+                      </button>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ============================================================== */}
+            {/* PAGE 2: PROPERTIES LISTING                                     */}
+            {/* ============================================================== */}
+            {currentPage === 'properties' && (
+              <div className="animate-fade-in">
+                {/* Catalog Header */}
+                <section className="bg-alabaster border-b border-hairline py-16 lg:py-24">
+                  <div className="max-w-7xl mx-auto px-6 lg:px-10">
+                    <p className="text-champagne-dark text-xs tracking-[0.25em] uppercase mb-3">
+                      Global Portfolio • Fictional Demo Listings
+                    </p>
+                    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                      <h1 className="font-editorial text-4xl sm:text-6xl font-normal">
+                        Represented Residences
+                      </h1>
+                      <p className="text-sm text-taupe max-w-md font-light">
+                        All properties, prices in USD, and geographic locations below are fictional creations built to demonstrate interactive portfolio filtering.
+                      </p>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Filter & Search Bar */}
+                <section className="max-w-7xl mx-auto px-6 lg:px-10 py-10 border-b border-hairline">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    {/* Search Input */}
+                    <div className="lg:col-span-2">
+                      <label htmlFor="catalog-search" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-1.5">
+                        Search Keyword or Region
+                      </label>
+                      <div className="relative">
+                        <input
+                          id="catalog-search"
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder="Search villa, Lake Como, Aspen, penthouse..."
+                          className="w-full bg-white border border-hairline px-3.5 py-2.5 pr-9 text-sm focus:outline-none focus:border-charcoal"
+                        />
+                        <Icon name="search" className="w-4 h-4 text-taupe absolute right-3 top-3" />
+                      </div>
+                    </div>
+
+                    {/* Property Type Filter */}
+                    <div>
+                      <label htmlFor="catalog-type" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-1.5">
+                        Property Type
+                      </label>
+                      <select
+                        id="catalog-type"
+                        value={selectedType}
+                        onChange={(e) => setSelectedType(e.target.value)}
+                        className="w-full bg-white border border-hairline px-3 py-2.5 text-sm focus:outline-none focus:border-charcoal"
+                      >
+                        <option value="All">All Property Types</option>
+                        <option value="Architectural Villa">Architectural Villa</option>
+                        <option value="Penthouse">Penthouse</option>
+                        <option value="Coastal Estate">Coastal Estate</option>
+                        <option value="Alpine Retreat">Alpine Retreat</option>
+                        <option value="Townhouse">Townhouse</option>
+                      </select>
+                    </div>
+
+                    {/* Price Range Filter */}
+                    <div>
+                      <label htmlFor="catalog-price" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-1.5">
+                        Price Range (USD)
+                      </label>
+                      <select
+                        id="catalog-price"
+                        value={priceRange}
+                        onChange={(e) => setPriceRange(e.target.value)}
+                        className="w-full bg-white border border-hairline px-3 py-2.5 text-sm focus:outline-none focus:border-charcoal"
+                      >
+                        <option value="all">All Prices</option>
+                        <option value="under-15m">Under $15,000,000</option>
+                        <option value="15m-22m">$15,000,000 – $22,000,000</option>
+                        <option value="over-22m">Above $22,000,000</option>
+                      </select>
+                    </div>
+
+                    {/* Sort Order */}
+                    <div>
+                      <label htmlFor="catalog-sort" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-1.5">
+                        Sort By
+                      </label>
+                      <select
+                        id="catalog-sort"
+                        value={sortBy}
+                        onChange={(e) => setSortBy(e.target.value)}
+                        className="w-full bg-white border border-hairline px-3 py-2.5 text-sm focus:outline-none focus:border-charcoal"
+                      >
+                        <option value="featured">Curated Featured</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="sqft-desc">Interior Area: Largest</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Secondary Filter Row: Minimum Bedrooms & Active Filter Chips */}
+                  <div className="mt-5 pt-4 border-t border-hairline/70 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] tracking-[0.15em] uppercase text-taupe mr-1">Bedrooms:</span>
+                      {[0, 4, 5, 6].map((beds) => (
+                        <button
+                          key={beds}
+                          onClick={() => setMinBeds(beds)}
+                          className={`px-3 py-1 text-xs border transition-colors ${
+                            minBeds === beds
+                              ? 'bg-charcoal text-ivory border-charcoal'
+                              : 'bg-transparent text-charcoal border-hairline hover:border-charcoal'
+                          }`}
+                        >
+                          {beds === 0 ? 'Any' : `${beds}+ Beds`}
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-4 text-xs">
+                      <span className="text-taupe">
+                        Showing <strong className="text-charcoal font-medium">{filteredProperties.length}</strong> of {PROPERTIES.length} residences
+                      </span>
+                      {(searchQuery || selectedType !== 'All' || priceRange !== 'all' || minBeds > 0) && (
+                        <button
+                          onClick={resetFilters}
+                          className="text-champagne-dark underline hover:text-charcoal"
+                        >
+                          Reset All Filters
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Results Grid or Useful Empty State */}
+                <section className="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-24">
+                  {filteredProperties.length === 0 ? (
+                    <div className="bg-alabaster border border-hairline p-12 sm:p-16 text-center max-w-2xl mx-auto space-y-5">
+                      <div className="w-12 h-12 mx-auto border border-charcoal/30 flex items-center justify-center text-charcoal">
+                        <Icon name="sliders" className="w-5 h-5" />
+                      </div>
+                      <h2 className="font-editorial text-3xl font-normal">
+                        No residences match your current criteria.
+                      </h2>
+                      <p className="text-sm text-taupe font-light leading-relaxed">
+                        Try broadening your valuation range, lowering the minimum bedroom requirement, or clearing your search keywords to inspect all available portfolio residences.
+                      </p>
+                      <div className="pt-2">
+                        <button
+                          onClick={resetFilters}
+                          className="px-7 py-3 bg-charcoal text-ivory text-xs tracking-[0.2em] uppercase hover:bg-obsidian transition-colors"
+                        >
+                          Restore Full Portfolio
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-14">
+                      {filteredProperties.map((property) => (
+                        <article
+                          key={property.id}
+                          onClick={() => navigateTo('property-details', property.id)}
+                          className="group cursor-pointer flex flex-col border-b border-hairline pb-8"
+                        >
+                          <div className="relative aspect-[16/10] overflow-hidden bg-alabaster mb-6">
+                            <img
+                              src={property.images[0]}
+                              alt={property.title}
+                              loading="lazy"
+                              className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                            />
+                            <div className="absolute top-4 left-4 flex items-center gap-2">
+                              <span className="bg-charcoal/85 backdrop-blur-sm text-ivory px-3 py-1 text-[10px] tracking-[0.2em] uppercase">
+                                {property.type}
+                              </span>
+                              {property.featured && (
+                                <span className="bg-champagne text-charcoal px-3 py-1 text-[10px] tracking-[0.2em] uppercase font-medium">
+                                  Featured
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-2">
+                            <h2 className="font-editorial text-3xl font-normal group-hover:text-champagne-dark transition-colors">
+                              {property.title}
+                            </h2>
+                            <span className="text-base font-medium tracking-wide">
+                              {formatUSD(property.price)}
+                            </span>
+                          </div>
+
+                          <p className="text-xs text-taupe mb-4 flex items-center gap-1.5">
+                            <Icon name="mapPin" className="w-3.5 h-3.5 text-champagne-dark shrink-0" />
+                            <span>{property.location}</span>
+                          </p>
+
+                          <p className="text-sm text-charcoal/75 font-light line-clamp-2 mb-6">
+                            {property.description}
+                          </p>
+
+                          <div className="mt-auto pt-4 border-t border-hairline/80 flex flex-wrap items-center justify-between gap-4 text-xs text-charcoal/85">
+                            <div className="flex items-center gap-5">
+                              <span className="inline-flex items-center gap-1.5">
+                                <Icon name="bed" className="w-3.5 h-3.5 text-taupe" />
+                                {property.bedrooms} Beds
+                              </span>
+                              <span className="inline-flex items-center gap-1.5">
+                                <Icon name="bath" className="w-3.5 h-3.5 text-taupe" />
+                                {property.bathrooms} Baths
+                              </span>
+                              <span className="inline-flex items-center gap-1.5">
+                                <Icon name="maximize" className="w-3.5 h-3.5 text-taupe" />
+                                {property.sqft.toLocaleString()} Sq Ft
+                              </span>
+                            </div>
+
+                            <span className="inline-flex items-center gap-1 text-[11px] tracking-[0.18em] uppercase text-champagne-dark group-hover:translate-x-1 transition-transform">
+                              <span>Inspect Dossier</span>
+                              <Icon name="arrowRight" className="w-3.5 h-3.5" />
+                            </span>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              </div>
+            )}
+
+            {/* ============================================================== */}
+            {/* PAGE 3: PROPERTY DETAILS                                       */}
+            {/* ============================================================== */}
+            {currentPage === 'property-details' && (
+              <div className="animate-fade-in">
+                {/* Breadcrumb & Switcher Bar */}
+                <div className="bg-alabaster border-b border-hairline py-4">
+                  <div className="max-w-7xl mx-auto px-6 lg:px-10 flex flex-wrap items-center justify-between gap-4 text-xs">
+                    <button
+                      onClick={() => navigateTo('properties')}
+                      className="inline-flex items-center gap-2 text-charcoal/80 hover:text-charcoal tracking-[0.15em] uppercase"
+                    >
+                      <Icon name="chevronLeft" className="w-4 h-4" />
+                      <span>Back to Portfolio</span>
+                    </button>
+
+                    <div className="flex items-center gap-3">
+                      <label htmlFor="residence-switcher" className="text-taupe hidden sm:inline">
+                        Inspect Another Demo Residence:
+                      </label>
+                      <select
+                        id="residence-switcher"
+                        value={selectedProperty.id}
+                        onChange={(e) => navigateTo('property-details', e.target.value)}
+                        className="bg-white border border-hairline px-3 py-1.5 text-xs focus:outline-none focus:border-charcoal"
+                      >
+                        {PROPERTIES.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.title} — {formatUSD(p.price)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Title & Valuation Header */}
+                <section className="max-w-7xl mx-auto px-6 lg:px-10 pt-10 pb-8">
+                  <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-3 mb-3">
+                        <span className="bg-charcoal text-ivory px-3 py-1 text-[10px] tracking-[0.2em] uppercase">
+                          {selectedProperty.type}
+                        </span>
+                        <span className="text-xs text-taupe">{selectedProperty.location}</span>
+                      </div>
+                      <h1 className="font-editorial text-4xl sm:text-6xl font-normal mb-2">
+                        {selectedProperty.title}
+                      </h1>
+                      <p className="text-base sm:text-lg text-charcoal/75 font-light">
+                        {selectedProperty.subtitle}
+                      </p>
+                    </div>
+
+                    <div className="lg:text-right">
+                      <span className="block text-[10px] tracking-[0.22em] uppercase text-taupe mb-1">
+                        Asking Valuation (USD)
+                      </span>
+                      <span className="font-editorial text-3xl sm:text-5xl font-normal text-charcoal">
+                        {formatUSD(selectedProperty.price)}
+                      </span>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Interactive Image Gallery */}
+                <section className="max-w-7xl mx-auto px-6 lg:px-10 mb-16">
+                  <div className="relative aspect-[16/9] max-h-[660px] w-full overflow-hidden bg-charcoal group">
+                    <img
+                      src={selectedProperty.images[activeImageIdx]}
+                      alt={`${selectedProperty.title} — View ${activeImageIdx + 1}`}
+                      className="w-full h-full object-cover transition-opacity duration-500"
+                    />
+
+                    {/* Gallery Navigation Controls */}
+                    <button
+                      onClick={() =>
+                        setActiveImageIdx((prev) =>
+                          prev === 0 ? selectedProperty.images.length - 1 : prev - 1
+                        )
+                      }
+                      aria-label="Previous photograph"
+                      className="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-charcoal/75 hover:bg-charcoal text-ivory flex items-center justify-center transition-colors"
+                    >
+                      <Icon name="chevronLeft" className="w-5 h-5" />
+                    </button>
+                    <button
+                      onClick={() =>
+                        setActiveImageIdx((prev) =>
+                          prev === selectedProperty.images.length - 1 ? 0 : prev + 1
+                        )
+                      }
+                      aria-label="Next photograph"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-charcoal/75 hover:bg-charcoal text-ivory flex items-center justify-center transition-colors"
+                    >
+                      <Icon name="chevronRight" className="w-5 h-5" />
+                    </button>
+
+                    <button
+                      onClick={() => setLightboxOpen(true)}
+                      className="absolute bottom-4 right-4 bg-charcoal/85 hover:bg-charcoal text-ivory px-4 py-2 text-[11px] tracking-[0.18em] uppercase inline-flex items-center gap-2"
+                    >
+                      <Icon name="maximize" className="w-3.5 h-3.5 text-champagne" />
+                      <span>Full-Screen Gallery ({activeImageIdx + 1}/{selectedProperty.images.length})</span>
+                    </button>
+                  </div>
+
+                  {/* Thumbnail Strip */}
+                  <div className="grid grid-cols-4 gap-3 sm:gap-4 mt-4">
+                    {selectedProperty.images.map((imgUrl, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => setActiveImageIdx(idx)}
+                        aria-label={`Select photograph ${idx + 1}`}
+                        className={`relative aspect-[16/10] overflow-hidden border-2 transition-all ${
+                          activeImageIdx === idx
+                            ? 'border-charcoal opacity-100'
+                            : 'border-transparent opacity-60 hover:opacity-90'
+                        }`}
+                      >
+                        <img
+                          src={imgUrl}
+                          alt={`${selectedProperty.title} thumbnail ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Specifications Strip */}
+                <section className="max-w-7xl mx-auto px-6 lg:px-10 mb-16">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border border-hairline bg-white divide-y sm:divide-y-0 sm:divide-x divide-hairline">
+                    {[
+                      { label: 'Bedrooms', value: `${selectedProperty.bedrooms} Suites` },
+                      { label: 'Bathrooms', value: `${selectedProperty.bathrooms} Full` },
+                      { label: 'Interior Area', value: `${selectedProperty.sqft.toLocaleString()} Sq Ft` },
+                      { label: 'Grounds / Exterior', value: selectedProperty.lotSize },
+                      { label: 'Completion', value: selectedProperty.yearBuilt },
+                      { label: 'Architect', value: selectedProperty.architect }
+                    ].map((spec) => (
+                      <div key={spec.label} className="p-5">
+                        <span className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-1">
+                          {spec.label}
+                        </span>
+                        <span className="text-sm font-medium text-charcoal">{spec.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Description, Key Features & Private Enquiry Form */}
+                <section className="max-w-7xl mx-auto px-6 lg:px-10 pb-24 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+                  <div className="lg:col-span-7 space-y-10">
+                    <div>
+                      <p className="text-champagne-dark text-xs tracking-[0.25em] uppercase mb-3">
+                        Architectural Narrative
+                      </p>
+                      <h2 className="font-editorial text-3xl font-normal mb-5">
+                        Spatial Composition &amp; Provenance
+                      </h2>
+                      <p className="text-charcoal/85 leading-relaxed font-light text-base">
+                        {selectedProperty.description}
+                      </p>
+                    </div>
+
+                    <div className="pt-8 border-t border-hairline">
+                      <h3 className="font-editorial text-2xl font-normal mb-6">
+                        Key Architectural Specifications &amp; Amenities
+                      </h3>
+                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {selectedProperty.features.map((feat) => (
+                          <li key={feat} className="flex items-start gap-3 text-sm text-charcoal/85 font-light">
+                            <Icon name="check" className="w-4 h-4 text-champagne-dark shrink-0 mt-0.5" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+
+                  {/* Private Viewing Enquiry Form */}
+                  <div className="lg:col-span-5">
+                    <div className="bg-alabaster border border-hairline p-8 sm:p-10 sticky top-28">
+                      <p className="text-champagne-dark text-[11px] tracking-[0.22em] uppercase mb-2">
+                        Private Dossier &amp; Viewing
+                      </p>
+                      <h3 className="font-editorial text-2xl sm:text-3xl font-normal mb-3">
+                        Inquire on {selectedProperty.title}
+                      </h3>
+                      <p className="text-xs text-taupe leading-relaxed mb-6">
+                        Portfolio demo notice: No backend server is connected; submitting this form validates inputs and demonstrates client-side confirmation.
+                      </p>
+
+                      {enquirySubmitted ? (
+                        <div className="bg-white border border-champagne p-6 space-y-3" role="status">
+                          <div className="flex items-center gap-2 text-champagne-dark">
+                            <Icon name="check" className="w-5 h-5" />
+                            <span className="text-xs tracking-[0.2em] uppercase font-medium">
+                              Simulated Enquiry Logged
+                            </span>
+                          </div>
+                          <p className="text-sm text-charcoal/85 leading-relaxed">
+                            Thank you, <strong>{enquiryData.name}</strong>. Your simulated viewing request for <strong>{selectedProperty.title}</strong> has been validated in this browser demo (no external email was transmitted).
+                          </p>
+                          <button
+                            onClick={() => {
+                              setEnquirySubmitted(false);
+                              setEnquiryData({ name: '', email: '', phone: '', message: '' });
+                            }}
+                            className="text-xs tracking-[0.18em] uppercase underline text-charcoal pt-2"
+                          >
+                            Reset Demo Form
+                          </button>
+                        </div>
+                      ) : (
+                        <form onSubmit={handleEnquirySubmit} noValidate className="space-y-4">
+                          <div>
+                            <label htmlFor="enq-name" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-1">
+                              Full Name *
+                            </label>
+                            <input
+                              id="enq-name"
+                              type="text"
+                              value={enquiryData.name}
+                              onChange={(e) => setEnquiryData({ ...enquiryData, name: e.target.value })}
+                              placeholder="Clara Lindqvist"
+                              className="w-full bg-white border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-charcoal"
+                            />
+                            {enquiryErrors.name && (
+                              <p className="text-xs text-red-700 mt-1">{enquiryErrors.name}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label htmlFor="enq-email" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-1">
+                              Email Address *
+                            </label>
+                            <input
+                              id="enq-email"
+                              type="email"
+                              value={enquiryData.email}
+                              onChange={(e) => setEnquiryData({ ...enquiryData, email: e.target.value })}
+                              placeholder="clara@example.com"
+                              className="w-full bg-white border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-charcoal"
+                            />
+                            {enquiryErrors.email && (
+                              <p className="text-xs text-red-700 mt-1">{enquiryErrors.email}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label htmlFor="enq-phone" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-1">
+                              Telephone *
+                            </label>
+                            <input
+                              id="enq-phone"
+                              type="tel"
+                              value={enquiryData.phone}
+                              onChange={(e) => setEnquiryData({ ...enquiryData, phone: e.target.value })}
+                              placeholder="+41 44 000 00 00"
+                              className="w-full bg-white border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-charcoal"
+                            />
+                            {enquiryErrors.phone && (
+                              <p className="text-xs text-red-700 mt-1">{enquiryErrors.phone}</p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label htmlFor="enq-msg" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-1">
+                              Viewing Preference or Questions *
+                            </label>
+                            <textarea
+                              id="enq-msg"
+                              rows={3}
+                              value={enquiryData.message}
+                              onChange={(e) => setEnquiryData({ ...enquiryData, message: e.target.value })}
+                              placeholder="Requesting floor plans and private viewing availability..."
+                              className="w-full bg-white border border-hairline px-3.5 py-2.5 text-sm focus:outline-none focus:border-charcoal"
+                            />
+                            {enquiryErrors.message && (
+                              <p className="text-xs text-red-700 mt-1">{enquiryErrors.message}</p>
+                            )}
+                          </div>
+
+                          <button
+                            type="submit"
+                            className="w-full py-3.5 bg-charcoal text-ivory text-xs tracking-[0.22em] uppercase hover:bg-obsidian transition-colors"
+                          >
+                            Request Private Dossier
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Similar Properties */}
+                <section className="bg-alabaster border-t border-hairline py-20 lg:py-28">
+                  <div className="max-w-7xl mx-auto px-6 lg:px-10">
+                    <div className="flex items-end justify-between mb-12">
+                      <div>
+                        <p className="text-champagne-dark text-xs tracking-[0.25em] uppercase mb-2">
+                          Comparable Mandates
+                        </p>
+                        <h2 className="font-editorial text-3xl sm:text-4xl font-normal">
+                          Similar Residences in Portfolio
+                        </h2>
+                      </div>
+                      <button
+                        onClick={() => navigateTo('properties')}
+                        className="text-xs tracking-[0.2em] uppercase border-b border-charcoal pb-1"
+                      >
+                        All Properties
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                      {similarProperties.map((item) => (
+                        <article
+                          key={item.id}
+                          onClick={() => navigateTo('property-details', item.id)}
+                          className="group cursor-pointer bg-ivory border border-hairline p-5"
+                        >
+                          <div className="aspect-[16/10] overflow-hidden mb-4 bg-charcoal">
+                            <img
+                              src={item.images[0]}
+                              alt={item.title}
+                              loading="lazy"
+                              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            />
+                          </div>
+                          <span className="text-[10px] tracking-[0.2em] uppercase text-champagne-dark block mb-1">
+                            {item.type}
+                          </span>
+                          <h3 className="font-editorial text-2xl font-normal mb-1 group-hover:text-champagne-dark transition-colors">
+                            {item.title}
+                          </h3>
+                          <p className="text-xs text-taupe mb-3">{item.location}</p>
+                          <div className="pt-3 border-t border-hairline flex items-center justify-between text-xs">
+                            <span className="font-medium">{formatUSD(item.price)}</span>
+                            <span className="text-taupe">{item.bedrooms} Beds • {item.sqft.toLocaleString()} Sq Ft</span>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* Full-Screen Lightbox Modal */}
+                {lightboxOpen && (
+                  <div
+                    className="fixed inset-0 z-50 bg-charcoal/95 backdrop-blur-md text-ivory flex flex-col justify-between p-6"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Full-screen property gallery"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs tracking-[0.22em] uppercase text-ivory/80">
+                        {selectedProperty.title} — Photograph {activeImageIdx + 1} of {selectedProperty.images.length}
+                      </span>
+                      <button
+                        onClick={() => setLightboxOpen(false)}
+                        className="p-2 border border-white/20 hover:border-white"
+                        aria-label="Close full-screen gallery"
+                      >
+                        <Icon name="x" className="w-5 h-5" />
+                      </button>
+                    </div>
+
+                    <div className="relative flex-grow flex items-center justify-center my-4">
+                      <img
+                        src={selectedProperty.images[activeImageIdx]}
+                        alt={`${selectedProperty.title} enlarged`}
+                        className="max-h-[78vh] max-w-full object-contain"
+                      />
+                      <button
+                        onClick={() =>
+                          setActiveImageIdx((prev) =>
+                            prev === 0 ? selectedProperty.images.length - 1 : prev - 1
+                          )
+                        }
+                        aria-label="Previous image"
+                        className="absolute left-2 sm:left-6 p-3 bg-charcoal/80 border border-white/20 hover:border-white"
+                      >
+                        <Icon name="chevronLeft" className="w-6 h-6" />
+                      </button>
+                      <button
+                        onClick={() =>
+                          setActiveImageIdx((prev) =>
+                            prev === selectedProperty.images.length - 1 ? 0 : prev + 1
+                          )
+                        }
+                        aria-label="Next image"
+                        className="absolute right-2 sm:right-6 p-3 bg-charcoal/80 border border-white/20 hover:border-white"
+                      >
+                        <Icon name="chevronRight" className="w-6 h-6" />
+                      </button>
+                    </div>
+
+                    <div className="text-center text-xs text-ivory/60">
+                      {selectedProperty.subtitle}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ============================================================== */}
+            {/* PAGE 4: ABOUT                                                  */}
+            {/* ============================================================== */}
+            {currentPage === 'about' && (
+              <div className="animate-fade-in">
+                <section className="bg-alabaster border-b border-hairline py-20 lg:py-28">
+                  <div className="max-w-7xl mx-auto px-6 lg:px-10">
+                    <p className="text-champagne-dark text-xs tracking-[0.25em] uppercase mb-4">
+                      About Aurelle Estates • Fictional Agency Concept
+                    </p>
+                    <h1 className="font-editorial text-4xl sm:text-6xl lg:text-[64px] font-normal max-w-4xl leading-[1.08]">
+                      Bridging architectural curation and private wealth real estate advisory.
+                    </h1>
+                  </div>
+                </section>
+
+                <section className="max-w-7xl mx-auto px-6 lg:px-10 py-20 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                  <div className="lg:col-span-6 space-y-6">
+                    <h2 className="font-editorial text-3xl sm:text-4xl font-normal">
+                      Built for residences that cannot be replicated.
+                    </h2>
+                    <p className="text-charcoal/80 font-light leading-relaxed">
+                      Aurelle Estates was conceived as an antidote to transactional, high-volume luxury brokerage. We maintain a deliberately capped portfolio of fewer than twenty active mandates worldwide at any moment, allowing senior partners to oversee every stage of valuation, architectural storytelling, and buyer qualification.
+                    </p>
+                    <p className="text-charcoal/80 font-light leading-relaxed">
+                      Whether advising on a modernist coastal sanctuary in Oaxaca, a Grade-II inspired townhouse in Belgravia, or a high-altitude chalet in Zermatt, our methodology treats each home with curatorial depth.
+                    </p>
+                  </div>
+                  <div className="lg:col-span-6">
+                    <div className="aspect-[4/3] overflow-hidden bg-charcoal">
+                      <img
+                        src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1400&q=85"
+                        alt="Architectural library and private advisory salon interior"
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  </div>
+                </section>
+
+                {/* Leadership Profiles */}
+                <section className="bg-alabaster border-y border-hairline py-20 lg:py-28">
+                  <div className="max-w-7xl mx-auto px-6 lg:px-10">
+                    <div className="max-w-2xl mb-14">
+                      <p className="text-champagne-dark text-xs tracking-[0.25em] uppercase mb-3">
+                        Managing Partners (Fictional Profiles)
+                      </p>
+                      <h2 className="font-editorial text-3xl sm:text-5xl font-normal">
+                        Senior Advisory Leadership
+                      </h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                      {TEAM_MEMBERS.map((member) => (
+                        <div key={member.name} className="space-y-4">
+                          <div className="aspect-[4/5] overflow-hidden bg-charcoal">
+                            <img
+                              src={member.image}
+                              alt={member.name}
+                              loading="lazy"
+                              className="w-full h-full object-cover grayscale contrast-105"
+                            />
+                          </div>
+                          <div>
+                            <h3 className="font-editorial text-2xl font-normal">{member.name}</h3>
+                            <p className="text-xs tracking-[0.18em] uppercase text-champagne-dark mt-1">
+                              {member.role}
+                            </p>
+                          </div>
+                          <p className="text-sm text-charcoal/75 font-light leading-relaxed">
+                            {member.bio}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+
+                {/* International Salons */}
+                <section className="max-w-7xl mx-auto px-6 lg:px-10 py-20 lg:py-28">
+                  <div className="max-w-2xl mb-12">
+                    <p className="text-champagne-dark text-xs tracking-[0.25em] uppercase mb-3">
+                      Global Presence (Fictional Demo Salons)
+                    </p>
+                    <h2 className="font-editorial text-3xl sm:text-4xl font-normal">
+                      By-Appointment Advisory Salons
+                    </h2>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 border-t border-hairline pt-10">
+                    {[
+                      {
+                        city: 'Geneva Salon (Demo)',
+                        address: 'Rue du Rhône 42, 1204 Genève (Fictional Address)',
+                        hours: 'By Private Appointment Only'
+                      },
+                      {
+                        city: 'London Salon (Demo)',
+                        address: 'Mount Street, Mayfair, London W1K (Fictional Address)',
+                        hours: 'Monday – Saturday, 09:30 – 18:30'
+                      },
+                      {
+                        city: 'New York Salon (Demo)',
+                        address: 'Mercer Street, SoHo, New York, NY (Fictional Address)',
+                        hours: 'Monday – Friday, 09:00 – 18:00'
+                      }
+                    ].map((office) => (
+                      <div key={office.city} className="space-y-2">
+                        <h3 className="font-editorial text-2xl font-normal">{office.city}</h3>
+                        <p className="text-sm text-charcoal/80 font-light">{office.address}</p>
+                        <p className="text-xs text-taupe">{office.hours}</p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ============================================================== */}
+            {/* PAGE 5: CONTACT                                                */}
+            {/* ============================================================== */}
+            {currentPage === 'contact' && (
+              <div className="animate-fade-in">
+                <section className="bg-alabaster border-b border-hairline py-20 lg:py-28">
+                  <div className="max-w-7xl mx-auto px-6 lg:px-10">
+                    <p className="text-champagne-dark text-xs tracking-[0.25em] uppercase mb-4">
+                      Private Client Desk • Simulated Contact Form
+                    </p>
+                    <h1 className="font-editorial text-4xl sm:text-6xl font-normal max-w-3xl leading-[1.08]">
+                      Initiate a confidential conversation.
+                    </h1>
+                  </div>
+                </section>
+
+                <section className="max-w-7xl mx-auto px-6 lg:px-10 py-20 lg:py-28 grid grid-cols-1 lg:grid-cols-12 gap-14">
+                  {/* Left Column: Fictional Demo Contact Details */}
+                  <div className="lg:col-span-5 space-y-8">
+                    <div>
+                      <h2 className="font-editorial text-3xl font-normal mb-4">
+                        Direct Partner Inquiries
+                      </h2>
+                      <p className="text-sm text-charcoal/80 font-light leading-relaxed">
+                        Whether you are evaluating an acquisition from our current portfolio or considering private representation for an architecturally significant property, our partners respond within one business day.
+                      </p>
+                    </div>
+
+                    <div className="space-y-5 border-t border-hairline pt-6 text-sm">
+                      <div className="flex items-start gap-3.5">
+                        <Icon name="mail" className="w-4 h-4 text-champagne-dark mt-1 shrink-0" />
+                        <div>
+                          <span className="block text-[10px] tracking-[0.2em] uppercase text-taupe">
+                            Private Desk Email (Fictional Demo)
+                          </span>
+                          <span>advisory@aurelle-estates-demo.example</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3.5">
+                        <Icon name="phone" className="w-4 h-4 text-champagne-dark mt-1 shrink-0" />
+                        <div>
+                          <span className="block text-[10px] tracking-[0.2em] uppercase text-taupe">
+                            International Telephone (Fictional Demo)
+                          </span>
+                          <span>+41 (0) 22 555 0194</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-start gap-3.5">
+                        <Icon name="mapPin" className="w-4 h-4 text-champagne-dark mt-1 shrink-0" />
+                        <div>
+                          <span className="block text-[10px] tracking-[0.2em] uppercase text-taupe">
+                            Flagship Salon (Fictional Demo)
+                          </span>
+                          <span>Rue du Rhône 42, Geneva • By Appointment</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-5 bg-alabaster border border-hairline text-xs text-taupe leading-relaxed">
+                      <strong className="text-charcoal font-medium block mb-1">
+                        Portfolio Demonstration Transparency:
+                      </strong>
+                      Aurelle Estates is a fictional brand created for web design portfolio presentation. No backend mail server or CRM database is attached to this form.
+                    </div>
+                  </div>
+
+                  {/* Right Column: Validated Contact Form */}
+                  <div className="lg:col-span-7">
+                    <div className="bg-white border border-hairline p-8 sm:p-12">
+                      {contactSubmitted ? (
+                        <div className="py-8 space-y-5" role="status">
+                          <div className="w-12 h-12 bg-charcoal text-champagne flex items-center justify-center">
+                            <Icon name="check" className="w-6 h-6" />
+                          </div>
+                          <p className="text-champagne-dark text-xs tracking-[0.22em] uppercase">
+                            Client-Side Submission Confirmed
+                          </p>
+                          <h2 className="font-editorial text-3xl sm:text-4xl font-normal">
+                            Thank you, {contactData.name}.
+                          </h2>
+                          <p className="text-sm text-charcoal/80 font-light leading-relaxed max-w-lg">
+                            Your inquiry regarding <strong>{contactData.interest}</strong> passed all validation checks. Because this is a standalone frontend portfolio showcase without a configured backend server, no real message has been dispatched.
+                          </p>
+                          <div className="pt-4">
+                            <button
+                              onClick={() => {
+                                setContactSubmitted(false);
+                                setContactData({
+                                  name: '',
+                                  email: '',
+                                  phone: '',
+                                  interest: 'Acquisition Advisory',
+                                  message: ''
+                                });
+                              }}
+                              className="px-6 py-3 border border-charcoal text-xs tracking-[0.2em] uppercase hover:bg-charcoal hover:text-ivory transition-colors"
+                            >
+                              Send Another Demo Message
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <form onSubmit={handleContactSubmit} noValidate className="space-y-6">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                              <label htmlFor="contact-name" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-2">
+                                Full Name *
+                              </label>
+                              <input
+                                id="contact-name"
+                                type="text"
+                                value={contactData.name}
+                                onChange={(e) => setContactData({ ...contactData, name: e.target.value })}
+                                placeholder="Julian Vance-Sterling"
+                                className="w-full bg-ivory/60 border border-hairline px-4 py-3 text-sm focus:outline-none focus:border-charcoal"
+                              />
+                              {contactErrors.name && (
+                                <p className="text-xs text-red-700 mt-1.5" role="alert">
+                                  {contactErrors.name}
+                                </p>
+                              )}
+                            </div>
+
+                            <div>
+                              <label htmlFor="contact-email" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-2">
+                                Email Address *
+                              </label>
+                              <input
+                                id="contact-email"
+                                type="email"
+                                value={contactData.email}
+                                onChange={(e) => setContactData({ ...contactData, email: e.target.value })}
+                                placeholder="julian@example.com"
+                                className="w-full bg-ivory/60 border border-hairline px-4 py-3 text-sm focus:outline-none focus:border-charcoal"
+                              />
+                              {contactErrors.email && (
+                                <p className="text-xs text-red-700 mt-1.5" role="alert">
+                                  {contactErrors.email}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                              <label htmlFor="contact-phone" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-2">
+                                Telephone Number *
+                              </label>
+                              <input
+                                id="contact-phone"
+                                type="tel"
+                                value={contactData.phone}
+                                onChange={(e) => setContactData({ ...contactData, phone: e.target.value })}
+                                placeholder="+44 20 7946 0192"
+                                className="w-full bg-ivory/60 border border-hairline px-4 py-3 text-sm focus:outline-none focus:border-charcoal"
+                              />
+                              {contactErrors.phone && (
+                                <p className="text-xs text-red-700 mt-1.5" role="alert">
+                                  {contactErrors.phone}
+                                </p>
+                              )}
+                            </div>
+
+                            <div>
+                              <label htmlFor="contact-interest" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-2">
+                                Nature of Inquiry
+                              </label>
+                              <select
+                                id="contact-interest"
+                                value={contactData.interest}
+                                onChange={(e) => setContactData({ ...contactData, interest: e.target.value })}
+                                className="w-full bg-ivory/60 border border-hairline px-4 py-3 text-sm focus:outline-none focus:border-charcoal"
+                              >
+                                <option value="Acquisition Advisory">Acquisition Advisory</option>
+                                <option value="Confidential Property Representation">Confidential Property Representation</option>
+                                <option value="Off-Market Family Office Mandate">Off-Market Family Office Mandate</option>
+                                <option value="Press & Architectural Monograph">Press &amp; Architectural Monograph</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label htmlFor="contact-message" className="block text-[10px] tracking-[0.2em] uppercase text-taupe mb-2">
+                              Message *
+                            </label>
+                            <textarea
+                              id="contact-message"
+                              rows={5}
+                              value={contactData.message}
+                              onChange={(e) => setContactData({ ...contactData, message: e.target.value })}
+                              placeholder="Share details regarding your preferred regions, architectural criteria, or timeline..."
+                              className="w-full bg-ivory/60 border border-hairline px-4 py-3 text-sm focus:outline-none focus:border-charcoal"
+                            />
+                            {contactErrors.message && (
+                              <p className="text-xs text-red-700 mt-1.5" role="alert">
+                                {contactErrors.message}
+                              </p>
+                            )}
+                          </div>
+
+                          <button
+                            type="submit"
+                            className="w-full sm:w-auto px-10 py-4 bg-charcoal text-ivory text-xs tracking-[0.22em] uppercase hover:bg-obsidian transition-colors"
+                          >
+                            Submit Private Inquiry
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  </div>
+                </section>
+              </div>
+            )}
+          </main>
+
+          {/* Professional Footer */}
+          <footer className="bg-charcoal text-ivory border-t border-white/10">
+            <div className="max-w-7xl mx-auto px-6 lg:px-10 py-16 lg:py-20">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 pb-14 border-b border-white/10">
+                <div className="space-y-4">
+                  <div>
+                    <span className="font-editorial text-2xl tracking-[0.22em] block">AURELLE</span>
+                    <span className="text-[9px] tracking-[0.38em] uppercase text-champagne block mt-1">
+                      Estates &amp; Advisory
+                    </span>
+                  </div>
+                  <p className="text-xs text-ivory/65 font-light leading-relaxed">
+                    International architectural &amp; luxury real estate advisory. Created as a fictional web design portfolio showcase.
+                  </p>
+                </div>
+
+                <div>
+                  <h4 className="text-[10px] tracking-[0.24em] uppercase text-champagne mb-4">
+                    Navigation
+                  </h4>
+                  <ul className="space-y-2.5 text-xs text-ivory/75">
+                    <li><button onClick={() => navigateTo('home')} className="hover:text-ivory">Home</button></li>
+                    <li><button onClick={() => navigateTo('properties')} className="hover:text-ivory">Properties Portfolio</button></li>
+                    <li><button onClick={() => navigateTo('property-details')} className="hover:text-ivory">Featured Residence</button></li>
+                    <li><button onClick={() => navigateTo('about')} className="hover:text-ivory">About &amp; Partners</button></li>
+                    <li><button onClick={() => navigateTo('contact')} className="hover:text-ivory">Contact Private Desk</button></li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-[10px] tracking-[0.24em] uppercase text-champagne mb-4">
+                    Typologies
+                  </h4>
+                  <ul className="space-y-2.5 text-xs text-ivory/75">
+                    <li><button onClick={() => handleCategoryJump('Architectural Villa')} className="hover:text-ivory">Architectural Villas</button></li>
+                    <li><button onClick={() => handleCategoryJump('Penthouse')} className="hover:text-ivory">Sky Penthouses</button></li>
+                    <li><button onClick={() => handleCategoryJump('Coastal Estate')} className="hover:text-ivory">Coastal Estates</button></li>
+                    <li><button onClick={() => handleCategoryJump('Alpine Retreat')} className="hover:text-ivory">Alpine Retreats</button></li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-[10px] tracking-[0.24em] uppercase text-champagne mb-4">
+                    Fictional Salons (Demo)
+                  </h4>
+                  <ul className="space-y-2.5 text-xs text-ivory/75 font-light">
+                    <li>Geneva — Rue du Rhône 42</li>
+                    <li>London — Mount Street, Mayfair</li>
+                    <li>New York — Mercer Street, SoHo</li>
+                    <li className="pt-1 text-ivory/50">advisory@aurelle-estates-demo.example</li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-ivory/50">
+                <p>© {new Date().getFullYear()} AURELLE ESTATES (Fictional Portfolio Demonstration). All rights reserved.</p>
+                <p>Photography via Unsplash • Simulated Client-Side Experience</p>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
